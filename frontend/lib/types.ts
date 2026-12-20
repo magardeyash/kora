@@ -207,3 +207,152 @@ export interface TeacherDashboardStatsResponse {
   totalRevenue: number;
   courseAnalytics: TeacherCourseAnalyticsDto[];
 }
+
+export interface QuizAuthorSummary {
+  id: string;
+  name: string;
+  image?: string | null;
+}
+
+export interface QuizSummaryDto {
+  id: string;
+  title: string;
+  description: string;
+  topic: string;
+  difficulty: "easy" | "medium" | "hard";
+  isPublic: boolean;
+  questionCount: number;
+  totalPoints: number;
+  createdBy: QuizAuthorSummary;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface QuizQuestionDto {
+  id: string;
+  question: string;
+  options: string[];
+  correctAnswer?: number | null;
+  explanation?: string | null;
+  points: number;
+  sortOrder: number;
+}
+
+export interface QuizDetailDto {
+  id: string;
+  title: string;
+  description: string;
+  topic: string;
+  difficulty: "easy" | "medium" | "hard";
+  isPublic: boolean;
+  answersRevealed: boolean;
+  isOwner: boolean;
+  hasAttempted: boolean;
+  totalPoints: number;
+  createdBy: QuizAuthorSummary;
+  questions: QuizQuestionDto[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface QuizAttemptDto {
+  id: string;
+  quizId: string;
+  quizTitle: string;
+  quizTopic: string;
+  difficulty: "easy" | "medium" | "hard";
+  userId: string;
+  score: number;
+  totalPoints: number;
+  percentage: number;
+  isPerfect: boolean;
+  answers: Record<string, number>;
+  timeSpent: number;
+  completed: boolean;
+  createdAt: string;
+}
+
+export interface SubmitQuizAttemptResponse {
+  attempt: QuizAttemptDto;
+  pointsEarned: number;
+  totalPoints: number;
+  newLevel: number;
+  newAchievements: AchievementDto[];
+  questions: QuizQuestionDto[];
+}
+
+export interface QuizLeaderboardEntryDto {
+  rank: number;
+  userId: string;
+  name: string;
+  image?: string | null;
+  bestScore: number;
+  totalPoints: number;
+  percentage: number;
+  timeSpent: number;
+  achievedAt: string;
+}
+
+export interface ForumAuthorDto {
+  id: string;
+  name: string;
+  image?: string | null;
+  role?: string | null;
+}
+
+export interface CourseRefDto {
+  id: string;
+  title: string;
+}
+
+export interface ThreadDto {
+  id: string;
+  title: string;
+  body: string;
+  author: ForumAuthorDto;
+  course?: CourseRefDto | null;
+  replyCount: number;
+  likesCount: number;
+  isLiked: boolean;
+  lastActivityAt: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ReplyDto {
+  id: string;
+  threadId: string;
+  parentReplyId?: string | null;
+  body: string;
+  author: ForumAuthorDto;
+  likesCount: number;
+  isLiked: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PagedResponse<T> {
+  items: T[];
+  page: number;
+  pageSize: number;
+  total: number;
+  pages: number;
+}
+
+export interface LikeToggleResponse {
+  likesCount: number;
+  isLiked: boolean;
+}
+
+export interface AnnouncementDto {
+  id: string;
+  title: string;
+  content: string;
+  author: QuizAuthorSummary;
+  course?: CourseRefDto | null;
+  isPublic: boolean;
+  likesCount: number;
+  isLiked: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
