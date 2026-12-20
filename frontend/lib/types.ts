@@ -60,3 +60,150 @@ export interface LessonDto {
   createdAt: string;
   updatedAt: string;
 }
+
+export interface EnrollmentDto {
+  id: string;
+  userId: string;
+  courseId: string;
+  status: "active" | "completed" | "canceled";
+  course: CourseDto;
+  completedLessons: number;
+  totalLessons: number;
+  progressPercent: number;
+  timeSpentSeconds: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ProgressDto {
+  id: string;
+  userId: string;
+  lessonId: string;
+  courseId: string;
+  percent: number;
+  completedAt?: string | null;
+  pointsEarned: number;
+  timeSpent: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AchievementDto {
+  id: string;
+  type: string;
+  title: string;
+  description: string;
+  points: number;
+  createdAt: string;
+}
+
+export interface AchievementDefinitionDto {
+  type: string;
+  title: string;
+  description: string;
+  points: number;
+  unlocked: boolean;
+  unlockedAt?: string | null;
+}
+
+export interface ProgressResponse {
+  progress: ProgressDto;
+  pointsEarned: number;
+  totalPoints: number;
+  newLevel: number;
+  newAchievements: AchievementDto[];
+  courseCompleted: boolean;
+}
+
+export interface DailyLearningPoint {
+  date: string;
+  label: string;
+  seconds: number;
+  hours: number;
+}
+
+export interface LearningTimeStatsResponse {
+  dailyData: DailyLearningPoint[];
+  totalHours: number;
+  avgHoursPerDay: number;
+  totalSeconds: number;
+}
+
+export interface GamificationStatsResponse {
+  totalPoints: number;
+  level: number;
+  levelFloor: number;
+  pointsForNextLevel: number;
+  progressToNextLevel: number;
+  currentStreak: number;
+  longestStreak: number;
+  lastActivityDate?: string | null;
+  unlockedAchievements: AchievementDto[];
+  allAchievements: AchievementDefinitionDto[];
+  newAchievements: AchievementDto[];
+  pointsAwarded: number;
+}
+
+export interface LeaderboardEntryDto {
+  rank: number;
+  userId: string;
+  name: string;
+  image?: string | null;
+  totalPoints: number;
+  level: number;
+  currentStreak: number;
+}
+
+export interface CourseProgressItemDto {
+  courseId: string;
+  title: string;
+  category: string;
+  level: string;
+  instructorName: string;
+  enrollmentStatus: string;
+  totalLessons: number;
+  completedLessons: number;
+  progressPercent: number;
+  timeSpentSeconds: number;
+  lastUpdated: string;
+}
+
+export interface StudentDashboardStatsResponse {
+  activeCourses: number;
+  completedCourses: number;
+  averageProgress: number;
+  lessonsCompleted: number;
+  learningHours: number;
+  totalPoints: number;
+  level: number;
+  progressToNextLevel: number;
+  currentStreak: number;
+  longestStreak: number;
+  courseProgresses: CourseProgressItemDto[];
+  dailyData: DailyLearningPoint[];
+}
+
+export interface TeacherCourseAnalyticsDto {
+  courseId: string;
+  title: string;
+  status: string;
+  category: string;
+  enrollments: number;
+  lessons: number;
+  averageProgress: number;
+  completions: number;
+  revenue: number;
+}
+
+export interface TeacherDashboardStatsResponse {
+  totalCourses: number;
+  publishedCourses: number;
+  draftCourses: number;
+  totalLessons: number;
+  totalEnrollments: number;
+  completedEnrollments: number;
+  uniqueStudents: number;
+  averageProgress: number;
+  totalRevenue: number;
+  courseAnalytics: TeacherCourseAnalyticsDto[];
+}
