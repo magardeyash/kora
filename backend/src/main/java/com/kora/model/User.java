@@ -1,11 +1,6 @@
 package com.kora.model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.PrePersist;
-import jakarta.persistence.PreUpdate;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -30,8 +25,9 @@ public class User {
     @Column(columnDefinition = "text")
     private String image;
 
+    @Enumerated(EnumType.STRING)
     @Column(length = 20)
-    private String role;
+    private Role role;
 
     @Column(name = "password_hash", length = 255)
     private String passwordHash;
@@ -120,11 +116,11 @@ public class User {
         this.image = image;
     }
 
-    public String getRole() {
+    public Role getRole() {
         return role;
     }
 
-    public void setRole(String role) {
+    public void setRole(Role role) {
         this.role = role;
     }
 

@@ -6,6 +6,7 @@ import com.kora.dto.AuthDtos.UpdateRoleRequest;
 import com.kora.dto.AuthDtos.UserStatsDto;
 import com.kora.dto.UserDto;
 import com.kora.exception.ApiException;
+import com.kora.model.Role;
 import com.kora.model.User;
 import com.kora.repository.CourseRepository;
 import com.kora.repository.EnrollmentRepository;
@@ -50,14 +51,16 @@ public class UserService {
     @Transactional
     public AuthResponse updateRole(UUID userId, UpdateRoleRequest req) {
         User user = findUser(userId);
-        if (user.getRole() != null && !user.getRole().isBlank()) {
+        if (user.getRole() != null) {
             throw ApiException.conflict("Role has already been assigned and cannot be changed");
         }
-        String normalizedRole = req.role().trim().toUpperCase();
-        if (!"STUDENT".equals(normalizedRole) && !"TEACHER".equals(normalizedRole)) {
+        Role parsedRole;
+        try {
+            parsedRole = Role.valueOf(req.role().trim().toUpperCase());
+        } catch (IllegalArgumentException ex) {
             throw ApiException.badRequest("Role must be STUDENT or TEACHER");
         }
-        user.setRole(normalizedRole);
+        user.setRole(parsedRole);
         user = userRepository.save(user);
         String freshToken = jwtTokenProvider.generateToken(user);
         return new AuthResponse(freshToken, UserDto.from(user));

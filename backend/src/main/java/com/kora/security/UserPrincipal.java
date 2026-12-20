@@ -1,5 +1,6 @@
 package com.kora.security;
 
+import com.kora.model.Role;
 import com.kora.model.User;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -13,10 +14,10 @@ public class UserPrincipal implements UserDetails {
     private final UUID id;
     private final String email;
     private final String name;
-    private final String role;
+    private final Role role;
     private final String passwordHash;
 
-    public UserPrincipal(UUID id, String email, String name, String role, String passwordHash) {
+    public UserPrincipal(UUID id, String email, String name, Role role, String passwordHash) {
         this.id = id;
         this.email = email;
         this.name = name;
@@ -40,16 +41,16 @@ public class UserPrincipal implements UserDetails {
         return name;
     }
 
-    public String getRole() {
+    public Role getRole() {
         return role;
     }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        if (role == null || role.isBlank()) {
+        if (role == null) {
             return List.of();
         }
-        return List.of(new SimpleGrantedAuthority("ROLE_" + role));
+        return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
     }
 
     @Override

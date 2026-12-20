@@ -5,6 +5,7 @@ import com.kora.dto.CourseDtos.CreateCourseRequest;
 import com.kora.dto.CourseDtos.UpdateCourseRequest;
 import com.kora.exception.ApiException;
 import com.kora.model.Course;
+import com.kora.model.Role;
 import com.kora.model.User;
 import com.kora.repository.CourseRepository;
 import com.kora.repository.EnrollmentRepository;
@@ -76,7 +77,7 @@ public class CourseService {
     @Transactional(readOnly = true)
     public List<CourseDto> listForUser(UserPrincipal principal, boolean teacherOnly) {
         if (teacherOnly) {
-            if (!"TEACHER".equals(principal.getRole())) {
+            if (principal.getRole() != Role.TEACHER) {
                 throw ApiException.forbidden("Only teachers can list their authored courses");
             }
             return courseRepository.findByCreatedByIdWithCreator(principal.getId()).stream()
@@ -103,7 +104,7 @@ public class CourseService {
 
     @Transactional
     public CourseDto create(CreateCourseRequest req, UserPrincipal principal) {
-        if (!"TEACHER".equals(principal.getRole())) {
+        if (principal.getRole() != Role.TEACHER) {
             throw ApiException.forbidden("Only teachers can create courses");
         }
         User creator = userRepository.findById(principal.getId())
@@ -156,7 +157,7 @@ public class CourseService {
     }
 
     public Course findOwnedCourse(UUID id, UserPrincipal principal) {
-        if (!"TEACHER".equals(principal.getRole())) {
+        if (principal.getRole() != Role.TEACHER) {
             throw ApiException.forbidden("Only teachers can modify courses");
         }
         Course course = courseRepository.findByIdWithCreator(id)

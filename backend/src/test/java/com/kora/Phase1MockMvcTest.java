@@ -7,6 +7,7 @@ import com.kora.controller.LessonController;
 import com.kora.controller.UserController;
 import com.kora.exception.GlobalExceptionHandler;
 import com.kora.model.Course;
+import com.kora.model.Role;
 import com.kora.model.User;
 import com.kora.repository.AccountRepository;
 import com.kora.repository.CourseRepository;
@@ -90,7 +91,7 @@ class Phase1MockMvcTest {
     @MockitoBean
     private EnrollmentRepository enrollmentRepository;
 
-    private User makeUser(String name, String email, String role) {
+    private User makeUser(String name, String email, Role role) {
         User u = new User();
         u.setId(UUID.randomUUID());
         u.setName(name);
@@ -143,7 +144,7 @@ class Phase1MockMvcTest {
 
     @Test
     void loginSucceedsWithValidPasswordAndFailsWithWrongPassword() throws Exception {
-        User user = makeUser("Alex", "alex@learner.kora.study", "STUDENT");
+        User user = makeUser("Alex", "alex@learner.kora.study", Role.STUDENT);
         when(userRepository.findByEmailIgnoreCase("alex@learner.kora.study")).thenReturn(Optional.of(user));
 
         mockMvc.perform(post("/api/auth/login")
@@ -200,7 +201,7 @@ class Phase1MockMvcTest {
 
     @Test
     void studentCannotCreateCourseReturnsJson403() throws Exception {
-        User student = makeUser("Student", "student@learner.kora.study", "STUDENT");
+        User student = makeUser("Student", "student@learner.kora.study", Role.STUDENT);
         String token = jwtTokenProvider.generateToken(student);
         when(userRepository.findById(student.getId())).thenReturn(Optional.of(student));
 
@@ -218,8 +219,8 @@ class Phase1MockMvcTest {
 
     @Test
     void teacherCannotEditOrDeleteAnotherTeachersCourse() throws Exception {
-        User owner = makeUser("Owner Teacher", "owner@kora.study", "TEACHER");
-        User other = makeUser("Other Teacher", "other@kora.study", "TEACHER");
+        User owner = makeUser("Owner Teacher", "owner@kora.study", Role.TEACHER);
+        User other = makeUser("Other Teacher", "other@kora.study", Role.TEACHER);
         String otherToken = jwtTokenProvider.generateToken(other);
 
         Course course = new Course();
@@ -253,7 +254,7 @@ class Phase1MockMvcTest {
 
     @Test
     void publicCatalogReturnsPublishedCourses() throws Exception {
-        User owner = makeUser("Sarah", "sarah.johnson@kora.study", "TEACHER");
+        User owner = makeUser("Sarah", "sarah.johnson@kora.study", Role.TEACHER);
         Course course = new Course();
         course.setId(UUID.randomUUID());
         course.setTitle("Distributed Systems Fundamentals");

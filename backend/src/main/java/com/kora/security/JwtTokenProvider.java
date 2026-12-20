@@ -44,7 +44,7 @@ public class JwtTokenProvider {
                 .expiration(Date.from(expiry));
 
         if (user.getRole() != null) {
-            builder.claim("role", user.getRole());
+            builder.claim("role", user.getRole().name());
         }
 
         return builder.signWith(secretKey).compact();

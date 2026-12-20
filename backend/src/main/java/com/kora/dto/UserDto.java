@@ -1,5 +1,6 @@
 package com.kora.dto;
 
+import com.kora.model.Role;
 import com.kora.model.User;
 
 import java.time.Instant;
@@ -11,7 +12,7 @@ public record UserDto(
         String name,
         String email,
         String image,
-        String role,
+        Role role,
         int totalPoints,
         int level,
         int currentStreak,
