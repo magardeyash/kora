@@ -12,6 +12,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Compass,
+  Download,
   FileText,
   FolderKanban,
   HelpCircle,
@@ -30,6 +31,7 @@ import {
   X,
 } from "lucide-react";
 import { KoraWordmark } from "@/components/brand/kora-mark";
+import { useOffline } from "@/hooks/use-offline";
 import { cn, clearKoraClientData } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
@@ -105,21 +107,9 @@ const TEACHER_MOBILE_TABS: NavItem[] = [
   { label: "Forum", href: "/community-forum", icon: MessageSquare },
 ];
 
-function subscribeOnline(cb: () => void) {
-  window.addEventListener("online", cb);
-  window.addEventListener("offline", cb);
-  return () => {
-    window.removeEventListener("online", cb);
-    window.removeEventListener("offline", cb);
-  };
-}
-
-function getOnlineSnapshot() {
-  return navigator.onLine;
-}
-
-function getOnlineServerSnapshot() {
-  return true;
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 
 function subscribeHydration() {
@@ -132,16 +122,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { theme, setTheme } = useTheme();
   const [collapsed, setCollapsed] = React.useState(false);
   const [moreOpen, setMoreOpen] = React.useState(false);
-  const isOnline = React.useSyncExternalStore(
-    subscribeOnline,
-    getOnlineSnapshot,
-    getOnlineServerSnapshot
-  );
+  const [installPrompt, setInstallPrompt] = React.useState<BeforeInstallPromptEvent | null>(null);
+  const { isOnline, syncStatus, pendingCount, triggerSync } = useOffline();
   const mounted = React.useSyncExternalStore(
     subscribeHydration,
     () => true,
     () => false
   );
+
+  React.useEffect(() => {
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    window.addEventListener("beforeinstallprompt", onBeforeInstall);
+    return () => window.removeEventListener("beforeinstallprompt", onBeforeInstall);
+  }, []);
+
+  const handleInstall = async () => {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    await installPrompt.userChoice;
+    setInstallPrompt(null);
+  };
 
   React.useEffect(() => {
     const saved = window.localStorage.getItem("kora_sidebar_collapsed");
@@ -231,21 +234,49 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="border-t border-sidebar-border p-3 space-y-2">
           <div
             className={cn(
-              "flex items-center gap-2 rounded-md border border-sidebar-border bg-card px-2.5 py-1.5 text-xs",
+              "flex items-center justify-between gap-2 rounded-md border border-sidebar-border bg-card px-2.5 py-1.5 text-xs",
               collapsed && "justify-center px-0"
             )}
           >
-            {isOnline ? (
-              <Wifi className="h-3.5 w-3.5 text-success shrink-0" />
-            ) : (
-              <WifiOff className="h-3.5 w-3.5 text-warning shrink-0" />
-            )}
-            {!collapsed && (
-              <span className="font-mono tabular-nums text-muted-foreground">
-                {isOnline ? "Online" : "Offline"}
-              </span>
+            <div className="flex items-center gap-2 min-w-0">
+              {isOnline ? (
+                <Wifi className="h-3.5 w-3.5 text-success shrink-0" />
+              ) : (
+                <WifiOff className="h-3.5 w-3.5 text-warning shrink-0" />
+              )}
+              {!collapsed && (
+                <span className="font-mono tabular-nums text-muted-foreground truncate">
+                  {syncStatus === "syncing"
+                    ? "Syncing..."
+                    : isOnline
+                      ? pendingCount > 0
+                        ? `${pendingCount} pending`
+                        : "Online"
+                      : pendingCount > 0
+                        ? `Offline · ${pendingCount}`
+                        : "Offline"}
+                </span>
+              )}
+            </div>
+            {!collapsed && pendingCount > 0 && isOnline && (
+              <button
+                type="button"
+                onClick={() => void triggerSync()}
+                title="Sync pending changes"
+                aria-label="Sync pending changes"
+                className="text-primary hover:text-primary/80 cursor-pointer shrink-0"
+              >
+                <RefreshCw className={cn("h-3.5 w-3.5", syncStatus === "syncing" && "animate-spin")} />
+              </button>
             )}
           </div>
+
+          {installPrompt && !collapsed && (
+            <Button variant="outline" size="sm" className="w-full justify-start gap-2 h-8 text-xs" onClick={handleInstall}>
+              <Download className="h-3.5 w-3.5" />
+              Install Kora
+            </Button>
+          )}
 
           <div className={cn("flex items-center gap-1", collapsed ? "flex-col" : "justify-between")}>
             <button
@@ -301,7 +332,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-[11px] font-mono text-muted-foreground">
               {isOnline ? <Wifi className="h-3 w-3 text-success" /> : <WifiOff className="h-3 w-3 text-warning" />}
-              {isOnline ? "On" : "Off"}
+              {syncStatus === "syncing"
+                ? "Sync"
+                : pendingCount > 0
+                  ? `${isOnline ? "On" : "Off"}·${pendingCount}`
+                  : isOnline
+                    ? "On"
+                    : "Off"}
             </span>
             <button
               type="button"

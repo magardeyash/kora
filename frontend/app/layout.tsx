@@ -31,6 +31,14 @@ export const metadata: Metadata = {
   },
   description:
     "Fast, offline-first courses with an AI tutor, active recall, and peer discussions — built to work smoothly on real networks everywhere.",
+  manifest: "/manifest.json",
+  icons: {
+    icon: [
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/icon-192.png", sizes: "192x192", type: "image/png" }],
+  },
 };
 
 export const viewport: Viewport = {

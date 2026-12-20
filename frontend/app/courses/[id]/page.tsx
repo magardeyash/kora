@@ -8,6 +8,7 @@ import { ArrowLeft, BookOpen, CheckCircle2, FileText, Link2, Loader2, PlayCircle
 import { toast } from "sonner";
 import { KoraWordmark } from "@/components/brand/kora-mark";
 import { CourseBanner } from "@/components/course-banner";
+import { OfflineCourseButton } from "@/components/offline-course-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -140,7 +141,8 @@ export default function CourseDetailPage() {
                       {course.description || "Structured offline-ready course."}
                     </p>
                   </div>
-                  <div className="shrink-0">
+                  <div className="shrink-0 flex flex-wrap items-center gap-2">
+                    <OfflineCourseButton courseId={course.id} size="lg" />
                     <Button size="lg" onClick={handleEnroll} disabled={enrolling}>
                       {enrolling ? (
                         <Loader2 className="h-4 w-4 animate-spin" />

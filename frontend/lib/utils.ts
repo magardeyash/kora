@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { getOfflineDb } from "@/lib/offline-db";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -39,7 +40,20 @@ export function clearKoraClientData(): void {
   if ("caches" in window) {
     caches.delete("kora-api-v1").catch(() => {});
   }
-  if ("indexedDB" in window) {
+  const db = getOfflineDb();
+  if (db) {
+    void Promise.allSettled([
+      db.courses.clear(),
+      db.lessons.clear(),
+      db.quizzes.clear(),
+      db.studentProgress.clear(),
+      db.quizAttempts.clear(),
+      db.forumPosts.clear(),
+      db.forumReplies.clear(),
+      db.aiTutorCache.clear(),
+      db.pendingSync.clear(),
+    ]);
+  } else if ("indexedDB" in window) {
     try {
       window.indexedDB.deleteDatabase("KoraOffline");
     } catch {

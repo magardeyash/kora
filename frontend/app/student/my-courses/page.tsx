@@ -6,6 +6,7 @@ import { useSession } from "next-auth/react";
 import { BookOpen, CheckCircle2, Compass, Play } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { CourseBanner } from "@/components/course-banner";
+import { OfflineCourseButton } from "@/components/offline-course-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -113,12 +114,15 @@ export default function StudentMyCoursesPage() {
                       </div>
                     </div>
 
-                    <Button asChild className="w-full">
-                      <Link href={`/course-player/${enrollment.courseId}`}>
-                        <Play className="h-4 w-4" />
-                        {completed ? "Review course" : enrollment.progressPercent > 0 ? "Continue" : "Start learning"}
-                      </Link>
-                    </Button>
+                    <div className="flex flex-col gap-2">
+                      <Button asChild className="w-full">
+                        <Link href={`/course-player/${enrollment.courseId}`}>
+                          <Play className="h-4 w-4" />
+                          {completed ? "Review course" : enrollment.progressPercent > 0 ? "Continue" : "Start learning"}
+                        </Link>
+                      </Button>
+                      <OfflineCourseButton courseId={enrollment.courseId} size="sm" className="w-full" />
+                    </div>
                   </CardContent>
                 </Card>
               );
