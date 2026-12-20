@@ -1,0 +1,20 @@
+{
+  "name": "kora-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Offline-first, AI-assisted learning platform built for low bandwidth and deep focus.",
+  "scripts": {
+    "dev:frontend": "pnpm --dir frontend dev",
+    "build:frontend": "pnpm --dir frontend build",
+    "lint:frontend": "pnpm --dir frontend lint",
+    "typecheck:frontend": "pnpm --dir frontend typecheck",
+    "test:frontend": "pnpm --dir frontend test",
+    "dev:backend": "cd backend && ./mvnw spring-boot:run",
+    "test:backend": "cd backend && ./mvnw test",
+    "build:backend": "cd backend && ./mvnw -DskipTests package"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  }
+}
