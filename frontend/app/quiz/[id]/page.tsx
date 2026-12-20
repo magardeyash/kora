@@ -14,6 +14,17 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -105,7 +116,6 @@ export default function QuizDetailPage() {
 
   const handleDelete = async () => {
     if (!quiz) return;
-    if (!window.confirm("Delete this quiz permanently?")) return;
     try {
       await apiFetch<void>(`/api/quiz/${quiz.id}`, {
         method: "DELETE",
@@ -183,10 +193,28 @@ export default function QuizDetailPage() {
               </div>
             )}
             {quiz.isOwner && (
-              <Button variant="outline" size="sm" onClick={handleDelete} className="text-destructive">
-                <Trash2 className="h-4 w-4" />
-                Delete
-              </Button>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="outline" size="sm" className="text-destructive">
+                    <Trash2 className="h-4 w-4" />
+                    Delete
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Delete this quiz?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      This permanently removes the quiz, its questions, and its leaderboard.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={() => void handleDelete()}>
+                      Delete
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             )}
           </div>
         </div>

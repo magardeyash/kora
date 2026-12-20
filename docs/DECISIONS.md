@@ -45,3 +45,17 @@ Plain-language log of non-obvious technical decisions, alternatives considered, 
 - **Alternatives:** Server-side database sessions or Auth.js v5 beta.
 - **Reason:** Avoids extra `sessions`/`verification_tokens` tables and keeps shared-device usage safe by wiping user data on logout.
 - **Trade-off:** Any `401` signs the user out and redirects to `/login?callbackUrl=...`; peer dependency warnings with React 19 / Next 16 are handled via `pnpm.peerDependencyRules` rather than `--force`.
+
+## ADR-007: Offline-first conflict policy and idempotency keys
+
+- **Decision:** Every offline mutation (`updateProgress`, `submitQuiz`, `createForumPost`) writes to Dexie `KoraOffline` first with a client-generated UUID `idempotencyKey`. Progress uses max-wins (`max(existing, input)`), quiz attempts store a provisional local score until graded authoritatively on replay, and forum posts dedupe on `(title, userId, courseId)`.
+- **Alternatives:** Last-write-wins for everything, or blocking mutations when offline.
+- **Reason:** Progress must never regress when syncing from multiple devices, quiz scores must never be client-authoritative, and flaky networks frequently retry requests that may already have succeeded.
+- **Trade-off:** Quiz scores shown offline are clearly provisional until sync completes, and failed sync items stop retrying after 5 attempts with a user toast.
+
+## ADR-008: Load user from database on every JWT request (stale-role safety)
+
+- **Decision:** `JwtAuthenticationFilter` loads the user record from PostgreSQL on every authenticated request rather than trusting role claims inside the JWT alone.
+- **Alternatives:** Stateless claim-only role checks until token expiry (8 hours).
+- **Reason:** Role changes (e.g. onboarding from `null` to `STUDENT`/`TEACHER`) and account deletions take effect immediately instead of waiting for an 8-hour token to expire.
+- **Trade-off:** One indexed primary-key lookup per authenticated API request.
