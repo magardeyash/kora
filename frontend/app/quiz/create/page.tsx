@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { ArrowLeft, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, Loader2, Plus, Sparkles, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { apiFetch } from "@/lib/api-client";
-import type { QuizDetailDto } from "@/lib/types";
+import type { GenerateQuizResponse, QuizDetailDto } from "@/lib/types";
 
 interface DraftQuestion {
   question: string;
@@ -44,6 +44,38 @@ export default function CreateQuizPage() {
   const [isPublic, setIsPublic] = React.useState(true);
   const [questions, setQuestions] = React.useState<DraftQuestion[]>([emptyQuestion(10)]);
   const [submitting, setSubmitting] = React.useState(false);
+  const [generating, setGenerating] = React.useState(false);
+  const [genCount, setGenCount] = React.useState(5);
+
+  const handleAiGenerate = async () => {
+    if (!title.trim() || !topic.trim()) {
+      toast.error("Enter a title and topic first to generate with AI.");
+      return;
+    }
+    setGenerating(true);
+    try {
+      const res = await apiFetch<GenerateQuizResponse>("/api/quiz/generate", {
+        method: "POST",
+        accessToken: session?.accessToken,
+        body: JSON.stringify({
+          title: title.trim(),
+          description: description.trim(),
+          topic: topic.trim(),
+          difficulty,
+          questionCount: Math.max(3, Math.min(20, Number(genCount) || 5)),
+          isPublic,
+        }),
+      });
+      toast.success(
+        `Quiz generated (${res.provider === "local" ? "local engine" : res.provider})!`
+      );
+      router.push(`/quiz/${res.quizId}`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not generate quiz.");
+    } finally {
+      setGenerating(false);
+    }
+  };
 
   const updateQuestion = (index: number, patch: Partial<DraftQuestion>) => {
     setQuestions((prev) => prev.map((q, i) => (i === index ? { ...q, ...patch } : q)));
@@ -213,6 +245,44 @@ export default function CreateQuizPage() {
                 />
                 Make this quiz visible to all learners
               </label>
+            </CardContent>
+          </Card>
+
+          <Card className="border-primary/30 bg-primary/5">
+            <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="space-y-0.5">
+                <p className="text-sm font-semibold flex items-center gap-1.5">
+                  <Sparkles className="h-4 w-4 text-primary" />
+                  Generate questions with AI
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Uses the title, topic, and difficulty above to create and save a full quiz automatically.
+                </p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <Input
+                  type="number"
+                  min={3}
+                  max={20}
+                  value={genCount}
+                  onChange={(e) => setGenCount(Number(e.target.value))}
+                  className="w-16 h-9 font-mono text-center"
+                  aria-label="Number of questions to generate"
+                />
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={generating}
+                  onClick={() => void handleAiGenerate()}
+                >
+                  {generating ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Sparkles className="h-4 w-4" />
+                  )}
+                  {generating ? "Generating..." : "Generate & save"}
+                </Button>
+              </div>
             </CardContent>
           </Card>
 

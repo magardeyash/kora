@@ -1,5 +1,9 @@
 package com.kora.controller;
 
+import com.kora.ai.AiService;
+import com.kora.ai.AiService.GeneratedQuizResult;
+import com.kora.dto.AiDtos.GenerateQuizRequest;
+import com.kora.dto.AiDtos.GenerateQuizResponse;
 import com.kora.dto.QuizDtos.CreateQuizRequest;
 import com.kora.dto.QuizDtos.QuizAttemptDto;
 import com.kora.dto.QuizDtos.QuizDetailDto;
@@ -28,9 +32,11 @@ import java.util.UUID;
 @RequestMapping("/api/quiz")
 public class QuizController {
     private final QuizService quizService;
+    private final AiService aiService;
 
-    public QuizController(QuizService quizService) {
+    public QuizController(QuizService quizService, AiService aiService) {
         this.quizService = quizService;
+        this.aiService = aiService;
     }
 
     @GetMapping("/public")
@@ -61,6 +67,29 @@ public class QuizController {
             @AuthenticationPrincipal UserPrincipal principal) {
         QuizDetailDto created = quizService.createQuiz(request, principal);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
+    }
+
+    @PostMapping("/generate")
+    public ResponseEntity<GenerateQuizResponse> generateQuiz(
+            @Valid @RequestBody GenerateQuizRequest request,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        int count = request.questionCount() == null ? 5 : request.questionCount();
+        GeneratedQuizResult generated = aiService.generateQuizQuestions(
+                request.topic().trim(),
+                request.difficulty().trim().toLowerCase(),
+                count);
+
+        CreateQuizRequest createRequest = new CreateQuizRequest(
+                request.title().trim(),
+                request.description() == null ? "" : request.description().trim(),
+                request.topic().trim(),
+                request.difficulty().trim().toLowerCase(),
+                request.isPublic() == null || request.isPublic(),
+                generated.questions());
+
+        QuizDetailDto saved = quizService.createQuiz(createRequest, principal);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(new GenerateQuizResponse(true, saved.id(), generated.provider(), saved));
     }
 
     @DeleteMapping("/{id}")

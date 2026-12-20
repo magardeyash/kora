@@ -356,3 +356,72 @@ export interface AnnouncementDto {
   createdAt: string;
   updatedAt: string;
 }
+
+export type AiTutorMode = "general" | "concept" | "practice" | "debate";
+
+export interface AiChatMessage {
+  role: "user" | "assistant";
+  content: string;
+  provider?: string;
+  createdAt: string;
+}
+
+export interface AiTutorResponse {
+  message: string;
+  provider: string;
+}
+
+export interface GenerateQuizResponse {
+  success: boolean;
+  quizId: string;
+  provider: string;
+  quiz: QuizDetailDto;
+}
+
+export interface RevisionFeedback {
+  overallScore: number;
+  correctConcepts: string[];
+  missingConcepts: string[];
+  incorrectConcepts: string[];
+  suggestions: string[];
+  encouragement: string;
+}
+
+export interface RevisionAnalyzeResponse {
+  feedback: RevisionFeedback;
+  provider: string;
+}
+
+export interface RevisionStreakDto {
+  currentStreak: number;
+  longestStreak: number;
+  lastRevisionDate?: string | null;
+}
+
+export interface RevisionSessionDto {
+  id: string;
+  courseId?: string | null;
+  courseTitle?: string | null;
+  topic: string;
+  explanation: string;
+  score: number;
+  feedback: Record<string, unknown>;
+  duration: number;
+  createdAt: string;
+}
+
+export interface RevisionSaveResponse {
+  session: RevisionSessionDto;
+  pointsEarned: number;
+  totalPoints: number;
+  newLevel: number;
+  streak: RevisionStreakDto;
+  newAchievements: AchievementDto[];
+}
+
+export interface RevisionHistoryResponse {
+  sessions: RevisionSessionDto[];
+  streak: RevisionStreakDto;
+  totalSessions: number;
+  averageScore: number;
+}
