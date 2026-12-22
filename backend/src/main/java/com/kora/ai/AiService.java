@@ -8,6 +8,7 @@ import com.kora.dto.AiDtos.RevisionFeedback;
 import com.kora.dto.QuizDtos.CreateQuizQuestionRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -28,6 +29,7 @@ public class AiService {
     private final LocalAiEngine localEngine;
     private final ObjectMapper objectMapper;
 
+    @Autowired
     public AiService(
             GeminiAiProvider geminiProvider,
             GroqAiProvider groqProvider,
